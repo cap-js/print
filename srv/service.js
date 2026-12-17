@@ -16,6 +16,19 @@ class PrintService extends cds.Service {
       if (!cds.model.definitions[entityName])
         return req.reject({ status: 404, message: "PRINT_OBJECT_NOT_FOUND", args: [entityName] });
 
+      // Authorization scoping: the requested entity must be print-enabled and
+      // belong to the same service that owns the invoked PrintServiceFiles
+      // value help. Without this gate a caller could name any entity in the
+      // model (e.g. one behind stronger authorization, or a raw persistence
+      // entity) and read back its file/label metadata, bypassing the owning
+      // service's @requires/@restrict. Scoping to the same service ensures the
+      // service's own authorization already gated this endpoint.
+      const requestedEntity = cds.model.definitions[entityName];
+      const owningService = req.target?.name?.replace(/\.PrintServiceFiles$/, "");
+      const sameService = owningService && entityName.startsWith(`${owningService}.`);
+      if (!sameService || !requestedEntity["@PDF.Printable"])
+        return req.reject({ status: 403, message: "PRINT_ENTITY_NOT_ALLOWED", args: [entityName] });
+
       const elements = cds.model.definitions[entityName].elements;
 
       const largeBinaryFields = Object.entries(elements)
