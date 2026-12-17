@@ -27,9 +27,11 @@ cds.once("served", async () => {
               return await printer.run(req.query);
             } catch (error) {
               LOG.error(error);
-              // Only return client errors to not show technical errors to the user
-              if (error.code >= 400 && error.code < 500) {
-                req.reject(error.code, error.message);
+              // Only return client errors to not show technical errors to the user.
+              // req.reject({status}) sets error.status; upstream fetch errors set error.code.
+              const status = error.status ?? error.code;
+              if (status >= 400 && status < 500) {
+                req.reject({ status, message: error.message, args: error.args });
               } else {
                 req.reject(500, "QUEUE_UNKNOWN_ERROR");
               }
@@ -48,9 +50,11 @@ cds.once("served", async () => {
               return await printer.run(req.query);
             } catch (error) {
               LOG.error(error);
-              // Only return client errors to not show technical errors to the user
-              if (error.code >= 400 && error.code < 500) {
-                req.reject(error.code, error.message);
+              // Only return client errors to not show technical errors to the user.
+              // req.reject({status}) sets error.status; upstream fetch errors set error.code.
+              const status = error.status ?? error.code;
+              if (status >= 400 && status < 500) {
+                req.reject({ status, message: error.message, args: error.args });
               } else {
                 req.reject(500, "FILE_UNKNOWN_ERROR");
               }
@@ -117,9 +121,11 @@ cds.once("served", async () => {
               });
             } catch (error) {
               LOG.error(error);
-              // Only return client errors to not show technical errors to the user
-              if (error.code >= 400 && error.code < 500) {
-                req.reject(error.code, error.message);
+              // Only return client errors to not show technical errors to the user.
+              // req.reject({status}) sets error.status; upstream fetch errors set error.code.
+              const status = error.status ?? error.code;
+              if (status >= 400 && status < 500) {
+                req.reject({ status, message: error.message, args: error.args });
               } else {
                 req.reject(500, "PRINT_UNKNOWN_ERROR");
               }
